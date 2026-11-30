@@ -1,6 +1,7 @@
 import {
   createMemo,
   createSignal,
+  createUniqueId,
   For,
   Show,
   onMount,
@@ -62,6 +63,9 @@ function computeSmoothedData(
 }
 
 export default function SmoothingEval() {
+  let presetDialog: HTMLDialogElement | undefined;
+  const presetTitleId = createUniqueId();
+  const presetInputId = createUniqueId();
   const [currentMatch, setCurrentMatch] = createSignal<{
     a: SmoothingCandidate;
     b: SmoothingCandidate;
@@ -251,7 +255,7 @@ export default function SmoothingEval() {
     if (!c || !presetName().trim()) return;
     savePreset(presetName(), c.chain, c.options);
     setPresetName("");
-    setShowPresetModal(null);
+    presetDialog?.close();
   };
 
   const handleReset = () => {
@@ -411,7 +415,10 @@ export default function SmoothingEval() {
                         <button
                           type="button"
                           class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 rounded"
-                          onClick={() => setShowPresetModal(candidate)}
+                          onClick={() => {
+                            setShowPresetModal(candidate);
+                            presetDialog?.showModal();
+                          }}
                         >
                           Save
                         </button>
@@ -468,40 +475,47 @@ export default function SmoothingEval() {
         </div>
       </Show>
 
-      <Show when={showPresetModal()}>
-        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div class="bg-white dark:bg-gray-800 p-6 rounded-lg max-w-md w-full">
-            <h3 class="text-lg font-bold mb-4">Save Preset</h3>
-            <p class="mb-2 text-sm text-gray-600">
-              Saving: {showPresetModal()?.label} (
-              {showPresetModal()?.chain.join(" → ")})
-            </p>
-            <input
-              type="text"
-              placeholder="Preset name"
-              value={presetName()}
-              onInput={(e) => setPresetName(e.currentTarget.value)}
-              class="w-full px-3 py-2 border rounded mb-4 dark:bg-gray-700 dark:border-gray-600"
-            />
-            <div class="flex justify-end gap-2">
-              <button
-                type="button"
-                class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded"
-                onClick={() => setShowPresetModal(null)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                class="px-4 py-2 bg-blue-600 text-white rounded"
-                onClick={handleSavePreset}
-              >
-                Save
-              </button>
-            </div>
-          </div>
+      <dialog
+        ref={presetDialog}
+        aria-labelledby={presetTitleId}
+        onClose={() => setShowPresetModal(null)}
+        class="backdrop:bg-black/50 bg-white dark:bg-gray-800 text-[var(--color-text)] p-6 rounded-lg max-w-md w-[90vw] m-auto"
+      >
+        <h2 id={presetTitleId} class="text-lg font-bold mb-4">
+          Save Preset
+        </h2>
+        <p class="mb-2 text-sm text-gray-600">
+          Saving: {showPresetModal()?.label} (
+          {showPresetModal()?.chain.join(" → ")})
+        </p>
+        <label for={presetInputId} class="block text-sm mb-1">
+          Preset name
+        </label>
+        <input
+          id={presetInputId}
+          type="text"
+          autofocus
+          value={presetName()}
+          onInput={(e) => setPresetName(e.currentTarget.value)}
+          class="w-full px-3 py-2 border rounded mb-4 dark:bg-gray-700 dark:border-gray-600"
+        />
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded"
+            onClick={() => presetDialog?.close()}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 bg-blue-600 text-white rounded"
+            onClick={handleSavePreset}
+          >
+            Save
+          </button>
         </div>
-      </Show>
+      </dialog>
     </div>
   );
 }

@@ -30,8 +30,8 @@ export default function Navigation() {
   return (
     <nav class="sticky top-0 z-50 glass border-b border-[var(--color-border)]">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="flex items-center justify-between h-14">
-          <div class="flex items-center gap-1">
+        <div class="flex flex-wrap items-center justify-between min-h-14 py-2 gap-2">
+          <div class="flex flex-wrap items-center gap-1">
             {navItems.map((item) => (
               <A
                 href={item.href}

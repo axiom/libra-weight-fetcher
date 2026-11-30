@@ -17,7 +17,7 @@ export default function Landing() {
   );
 
   return (
-    <div class="min-h-[calc(100vh-5.5rem)] flex flex-col items-center justify-center px-4 py-12">
+    <div class="min-h-[calc(100dvh-5.5rem)] flex flex-col items-center justify-center px-4 py-12">
       <div class="max-w-2xl w-full space-y-8">
         <div class="space-y-2 text-center">
           <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--color-text)]">
@@ -31,7 +31,7 @@ export default function Landing() {
           </p>
         </div>
 
-        <div class="grid grid-cols-2 gap-4 py-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-6">
           <CurrentWeightKPI targetWeight={targetWeightConfig.targetWeight} />
           <WeightChangeKPI
             days={30}

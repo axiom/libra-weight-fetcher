@@ -51,7 +51,7 @@ function Badge(props: ParentProps & { sentiment?: KPISentiment }) {
 export default function WeightKPIView(props: Props) {
   return (
     <div
-      class={`group relative overflow-hidden rounded-xl p-4 border border-[var(--color-border)] transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 bg-[var(--color-surface)] ${props.class ?? ""}`}
+      class={`group relative overflow-hidden rounded-xl p-4 border border-[var(--color-border)] transition-shadow duration-200 hover:shadow-lg motion-safe:transition-all motion-safe:hover:-translate-y-0.5 bg-[var(--color-surface)] ${props.class ?? ""}`}
     >
       <div
         class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"

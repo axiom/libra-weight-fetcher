@@ -1,4 +1,4 @@
-import { createSignal, For, Index, Show } from "solid-js";
+import { createSignal, createUniqueId, For, Index, Show } from "solid-js";
 import {
   type NumericFieldDefinition,
   smootherById,
@@ -43,6 +43,8 @@ const parseIntOr = (value: string, fallback: number) => {
 
 export default function SettingsModal() {
   let dialogRef: HTMLDialogElement | undefined;
+  let pressedOutside = false;
+  const titleId = createUniqueId();
   let originalSmoothing: SmoothingType[] = [...settings().smoothing];
   let originalOptions: SmoothingOptions = cloneSmoothingOptions(
     settings().smoothingOptions,
@@ -73,6 +75,7 @@ export default function SettingsModal() {
   const { theme, setTheme } = useTheme();
 
   const open = () => {
+    pressedOutside = false;
     const current = settings();
     originalSmoothing = [...current.smoothing];
     originalOptions = cloneSmoothingOptions(current.smoothingOptions);
@@ -543,21 +546,55 @@ export default function SettingsModal() {
 
       <dialog
         ref={dialogRef}
-        onClick={(e) => {
-          if (e.target === dialogRef) close();
+        aria-labelledby={titleId}
+        {...{ closedby: "any" }}
+        onCancel={close}
+        onPointerDown={(e) => {
+          if (
+            !dialogRef ||
+            Object.hasOwn(HTMLDialogElement.prototype, "closedBy")
+          )
+            return;
+          const rect = dialogRef.getBoundingClientRect();
+          pressedOutside =
+            e.clientX < rect.left ||
+            e.clientX > rect.right ||
+            e.clientY < rect.top ||
+            e.clientY > rect.bottom;
         }}
-        onKeyDown={() => {}}
+        onPointerUp={(e) => {
+          if (
+            !dialogRef ||
+            Object.hasOwn(HTMLDialogElement.prototype, "closedBy") ||
+            !pressedOutside
+          )
+            return;
+          pressedOutside = false;
+          const rect = dialogRef.getBoundingClientRect();
+          if (
+            e.clientX < rect.left ||
+            e.clientX > rect.right ||
+            e.clientY < rect.top ||
+            e.clientY > rect.bottom
+          )
+            close();
+        }}
+        onPointerCancel={() => {
+          pressedOutside = false;
+        }}
         class="backdrop:bg-black/60 bg-[var(--color-surface)] rounded-xl shadow-xl p-0 max-w-2xl w-[90vw] border border-[var(--color-border)] fixed inset-0 m-auto"
       >
-        <div class="flex flex-col max-h-[85vh]">
+        <div class="flex flex-col max-h-[85dvh]">
           <div class="flex items-center justify-between px-6 py-4 border-b border-[var(--color-border)]">
-            <h2 class="text-lg font-semibold text-[var(--color-text)]">
+            <h2
+              id={titleId}
+              class="text-lg font-semibold text-[var(--color-text)]"
+            >
               Settings
             </h2>
             <button
               type="button"
               onClick={close}
-              onKeyDown={(e) => e.key === "Enter" && close()}
               class="text-[var(--color-text-muted)] hover:text-[var(--color-text)] text-2xl leading-none"
               aria-label="Close"
             >
@@ -565,7 +602,7 @@ export default function SettingsModal() {
             </button>
           </div>
 
-          <div class="flex flex-col sm:flex-row">
+          <div class="flex flex-col sm:flex-row min-h-0">
             <nav class="flex sm:flex-col gap-1 p-4 sm:w-40 sm:border-e sm:border-[var(--color-border)] sm:bg-[var(--color-surface-elevated)]">
               <For each={tabs}>
                 {(t) => (

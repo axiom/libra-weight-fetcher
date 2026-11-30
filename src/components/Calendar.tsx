@@ -126,6 +126,7 @@ export default function Calendar() {
 
     const option: echarts.EChartsOption = {
       darkMode: darkMode,
+      animation: false,
       backgroundColor: "transparent",
       visualMap: {
         type: "piecewise",
