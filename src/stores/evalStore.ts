@@ -61,8 +61,8 @@ function loadFromStorage(): EvalStateData {
       // cap was introduced. Sort by ELO descending (unscored candidates fall
       // back to INITIAL_ELO), keep the top POPULATION_SIZE.
       if (data.candidates && data.candidates.length > POPULATION_SIZE) {
-        data.candidates = [...data.candidates]
-          .sort(
+        data.candidates = data.candidates
+          .toSorted(
             (a, b) =>
               (data.scores[b.id]?.elo ?? INITIAL_ELO) -
               (data.scores[a.id]?.elo ?? INITIAL_ELO),

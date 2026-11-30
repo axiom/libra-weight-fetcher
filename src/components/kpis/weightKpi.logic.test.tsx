@@ -115,6 +115,21 @@ describe("computeDaysToTargetDate", () => {
 });
 
 describe("computeMostRecentStreak", () => {
+  it("sorts weigh-ins without changing their original order", () => {
+    const weights: WeightEntry[] = [
+      { date: "2026-01-03", weight: 84, trend: 83 },
+      { date: "2026-01-01", weight: 82, trend: 81 },
+      { date: "2026-01-02", weight: 83, trend: 82 },
+    ];
+    const original = [...weights];
+
+    expect(computeMostRecentGainStreak(weights)).toEqual({
+      days: 3,
+      isActive: true,
+    });
+    expect(weights).toEqual(original);
+  });
+
   it("returns previous gain streak when latest trend is loss", () => {
     const weights: WeightEntry[] = [
       { date: "2026-01-01", weight: 82, trend: 81 },

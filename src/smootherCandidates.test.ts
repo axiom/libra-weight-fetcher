@@ -82,6 +82,18 @@ describe("randomCandidate", () => {
     // should be non-null
     expect(a !== null || b !== null).toBe(true);
   });
+
+  it("keeps random candidates' nested options independent", () => {
+    const first = randomCandidate(42, new Set()).candidate;
+    const second = randomCandidate(42, new Set()).candidate;
+    expect(first).not.toBeNull();
+    expect(second).not.toBeNull();
+    if (!first || !second) return;
+
+    const original = second.options.median.windowSize;
+    first.options.median.windowSize = 999;
+    expect(second.options.median.windowSize).toBe(original);
+  });
 });
 
 describe("nextGeneration", () => {
@@ -89,6 +101,20 @@ describe("nextGeneration", () => {
   const POP = 50;
   // Reflect the updated minimum — 1 match before a candidate can be culled
   const MIN_MATCHES = 1;
+
+  it("keeps offspring options independent of their parent and siblings", () => {
+    const parent = structuredClone(seedCandidates[0]);
+    const result = nextGeneration([parent], withScores([parent], 1), 1, 10, 1);
+    const offspring = result.filter(
+      (candidate) => candidate !== parent && !candidate.id.includes("rnd:"),
+    );
+    expect(offspring.length).toBeGreaterThan(1);
+    const original = parent.options.median.windowSize;
+    const siblingOriginal = offspring[1].options.median.windowSize;
+    offspring[0].options.median.windowSize = 999;
+    expect(parent.options.median.windowSize).toBe(original);
+    expect(offspring[1].options.median.windowSize).toBe(siblingOriginal);
+  });
 
   it("output size does not exceed populationSize", () => {
     const scores = withScores(seedCandidates, MIN_MATCHES, (i) => 1200 + i);

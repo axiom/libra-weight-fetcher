@@ -583,7 +583,7 @@ export function randomCandidate(
     chain.push(remaining[secondIdx]!);
   }
 
-  const options: SmoothingOptions = JSON.parse(JSON.stringify(defaultOptions));
+  const options = structuredClone(defaultOptions);
 
   for (const type of chain) {
     const def = smootherById.get(type);
@@ -655,9 +655,7 @@ function mutateSingle(
         if (newValue < field.min || newValue > field.max) continue;
         if (newValue === currentValue) continue;
 
-        const newOptions: SmoothingOptions = JSON.parse(
-          JSON.stringify(parent.options),
-        );
+        const newOptions = structuredClone(parent.options);
         (newOptions[chainType] as unknown as Record<string, number>)[
           field.key
         ] = newValue;
@@ -681,7 +679,7 @@ function mutateSingle(
 
   // Chain reversal (2-element chains only)
   if (parent.chain.length === 2) {
-    const reversed = [...parent.chain].reverse() as SmoothingType[];
+    const reversed = parent.chain.toReversed();
     const id = makeCandidateId(reversed);
     if (!existingIds.has(id)) {
       existingIds.add(id);
@@ -689,7 +687,7 @@ function mutateSingle(
         id,
         label: makeCandidateLabel(reversed),
         chain: reversed,
-        options: JSON.parse(JSON.stringify(parent.options)),
+        options: structuredClone(parent.options),
       });
     }
 
@@ -704,7 +702,7 @@ function mutateSingle(
           id: id2,
           label: makeCandidateLabel(singleChain),
           chain: singleChain,
-          options: JSON.parse(JSON.stringify(parent.options)),
+          options: structuredClone(parent.options),
         });
       }
     }
@@ -726,7 +724,7 @@ function mutateSingle(
           id,
           label: makeCandidateLabel(newChain as SmoothingType[]),
           chain: newChain as SmoothingType[],
-          options: JSON.parse(JSON.stringify(parent.options)),
+          options: structuredClone(parent.options),
         });
       }
     }
@@ -746,7 +744,7 @@ function mutateSingle(
           id,
           label: makeCandidateLabel(newChain),
           chain: newChain,
-          options: JSON.parse(JSON.stringify(parent.options)),
+          options: structuredClone(parent.options),
         });
       }
     }
@@ -770,14 +768,11 @@ function crossoverPair(
 ) {
   // --- Structural crossover: A's chain with B's parameters (and vice-versa) ---
   for (const [chain, donor] of [[a.chain, b] as const, [b.chain, a] as const]) {
-    const newOptions: SmoothingOptions = JSON.parse(
-      JSON.stringify(defaultOptions),
-    );
+    const newOptions = structuredClone(defaultOptions);
     for (const type of chain) {
       if (donor.options[type] !== undefined) {
-        (newOptions as unknown as Record<string, unknown>)[type] = JSON.parse(
-          JSON.stringify(donor.options[type]),
-        );
+        (newOptions as unknown as Record<string, unknown>)[type] =
+          structuredClone(donor.options[type]);
       }
     }
     const id = makeCandidateId(chain, `xstr:${donor.id}`);
@@ -796,7 +791,7 @@ function crossoverPair(
   // Only makes sense for types that appear in both chains
   const sharedTypes = a.chain.filter((t) => b.chain.includes(t));
   if (sharedTypes.length > 0) {
-    const newOptions: SmoothingOptions = JSON.parse(JSON.stringify(a.options));
+    const newOptions = structuredClone(a.options);
     const paramLabel: string[] = [];
 
     for (const type of sharedTypes) {
@@ -876,7 +871,7 @@ export function nextGeneration(
   );
 
   // Rank eligible by ELO
-  const ranked = [...eligible].sort(
+  const ranked = eligible.toSorted(
     (a, b) => (scores[b.id]?.elo ?? 1200) - (scores[a.id]?.elo ?? 1200),
   );
 
@@ -886,8 +881,8 @@ export function nextGeneration(
   // Keep those with the most matches first (closest to the cull threshold
   // = most informative), then trim the rest.
   const maxProtected = Math.max(0, populationSize - elites.length);
-  const cappedProtected = [...protected_]
-    .sort((a, b) => totalMatches(b.id) - totalMatches(a.id))
+  const cappedProtected = protected_
+    .toSorted((a, b) => totalMatches(b.id) - totalMatches(a.id))
     .slice(0, maxProtected);
 
   const survivors = [...elites, ...cappedProtected];
